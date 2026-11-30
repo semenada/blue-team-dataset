@@ -1,5 +1,7 @@
 # Blue Team Dataset (expert edition)
 
+[![Validate](https://github.com/semenada/blue-team-dataset/actions/workflows/validate.yml/badge.svg)](https://github.com/semenada/blue-team-dataset/actions/workflows/validate.yml)
+
 A single dataset of 30 records, built from 8 source JSON exports and lifted to a
 usable engineering standard: verified ATT&CK mappings, valid detection rules and
 concrete operational detail instead of generic advice.
@@ -18,6 +20,8 @@ concrete operational detail instead of generic advice.
 | `BLUE-TEAM-REFERENCE.md` | one readable handbook, 155 KB, with a table of contents |
 | `rag/chunks.jsonl` | 302 chunks (one `###` section = one chunk) with metadata |
 | `overlays/*.py` | the expert layer itself: rules, sections, references, targeted fixes |
+| `CASE-STUDY.md` | lab validation log and template, starting with `bt-detect-001` |
+| `.github/workflows/validate.yml` | CI: runs validation and checks exported files are in sync |
 
 Rebuild from scratch:
 
@@ -40,6 +44,11 @@ matters only if you are building retrieval: one chunk per section, with `record_
 to your field schema. Before enabling anything: run it against historical logs,
 calibrate thresholds and add allowlists. The rules are structurally valid but have
 not been tested in a live environment.
+
+## Releases
+
+- [`v1.0`](https://github.com/semenada/blue-team-dataset/releases/tag/v1.0) - first tagged
+  snapshot: dataset, 86 rules, handbook, RAG chunks and licenses in one zip archive.
 
 ## Record schema
 
@@ -113,6 +122,8 @@ Result: 152,547 characters of answers against 54,593 before the overlay; minimum
   answer bodies: 69 artifacts.
 - `export.py` re-validates every exported rule file (86 files, 0 errors) and chunk
   integrity (302 chunks, none empty).
+- The same checks run in GitHub Actions on every push; `export.py` must not leave the
+  committed rules, handbook or chunks out of sync.
 
 ## Verification limits
 

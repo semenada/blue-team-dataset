@@ -1,0 +1,40 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyyaml
+
+      - name: Fetch ATT&CK STIX bundle
+        run: >
+          curl -fsSL
+          -o "$RUNNER_TEMP/enterprise-attack.json"
+          https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack.json
+
+      - name: Validate dataset and rules
+        env:
+          STIX_PATH: ${{ runner.temp }}/enterprise-attack.json
+        run: python validate.py
+
+      - name: Re-export rules, reference and chunks
+        run: python export.py
+
+      - name: Check exported artifacts are committed
+        run: git diff --exit-code

@@ -8,12 +8,13 @@ import json
 import os
 import re
 import sys
+import tempfile
 
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATASET = os.path.join(HERE, "blue-team-dataset.json")
-STIX = os.path.join(os.environ.get("TEMP", ""), "enterprise-attack.json")
+STIX = os.environ.get("STIX_PATH") or os.path.join(tempfile.gettempdir(), "enterprise-attack.json")
 
 REQUIRED = ("id", "category", "record_type", "title", "messages", "data", "metadata")
 CATEGORIES = {"log-analysis", "threat-hunting", "hardening", "incident-response", "attack-detection", "scenario"}
