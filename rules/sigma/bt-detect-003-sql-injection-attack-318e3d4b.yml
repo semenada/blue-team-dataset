@@ -1,0 +1,44 @@
+title: Web Request Containing SQL Injection Primitives
+id: c1d9e2f4-7a05-4b8c-8d31-6e2f9a0b7c55
+status: experimental
+description: URI or body parameters carry SQL syntax typical of automated injection tooling.
+references:
+  - https://attack.mitre.org/techniques/T1190/
+author: blue-team
+date: 2026/11/30
+logsource:
+  category: webserver
+detection:
+  selection_union:
+    cs-uri-query|contains:
+      - 'union'
+      - 'UNION'
+  selection_union_select:
+    cs-uri-query|contains:
+      - 'select'
+      - 'SELECT'
+  selection_comments:
+    cs-uri-query|contains:
+      - '/**/'
+      - '--'
+      - '%23'
+  selection_time:
+    cs-uri-query|contains:
+      - 'sleep('
+      - 'benchmark('
+      - 'pg_sleep('
+      - 'waitfor delay'
+  selection_meta:
+    cs-uri-query|contains:
+      - 'information_schema'
+      - 'xp_cmdshell'
+      - 'load_file('
+  condition: (selection_union and selection_union_select) or selection_comments or selection_time or selection_meta
+falsepositives:
+  - Search or admin consoles that legitimately submit SQL text
+  - Vulnerability scanners on an authorised schedule
+  - Product names containing "select" or "union"
+level: high
+tags:
+  - attack.initial_access
+  - attack.t1190

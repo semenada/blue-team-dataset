@@ -1,0 +1,1 @@
+index=windows (EventCode=1100 OR EventCode=1102 OR (EventCode=4688 AND (CommandLine=*wevtutil* OR CommandLine=*Clear-EventLog*))) | stats count by ComputerName, CommandLine

@@ -1,0 +1,1 @@
+index=web (status=500 AND (uri=*union* OR uri=*select* OR uri=*drop*)) OR (waf_action=block AND waf_rule=*sqli*)

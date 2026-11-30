@@ -1,0 +1,6 @@
+index=proxy sourcetype=proxy:json
+| bin _time span=1h
+| stats sum(bytes_out) as out_bytes, dc(dest) as destinations by _time, src_ip
+| eventstats avg(out_bytes) as avg_out, stdev(out_bytes) as sd_out by src_ip
+| where out_bytes > (avg_out + 3*sd_out) AND out_bytes > 100000000
+| sort - out_bytes

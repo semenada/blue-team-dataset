@@ -1,0 +1,4 @@
+DeviceProcessEvents
+| where FileName == "powershell.exe"
+| where ProcessCommandLine contains "-enc" or ProcessCommandLine contains "bypass"
+| project Timestamp, DeviceName, ProcessCommandLine, AccountName

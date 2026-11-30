@@ -1,0 +1,4 @@
+index=o365 sourcetype=o365:audit Operation IN ("New-InboxRule","Set-InboxRule","UpdateInboxRules","Add-MailboxPermission","Set-Mailbox","New-TransportRule")
+| stats earliest(_time) as first_seen, values(Parameters) as params by UserId, ClientIP, Operation
+| convert ctime(first_seen)
+| sort - first_seen

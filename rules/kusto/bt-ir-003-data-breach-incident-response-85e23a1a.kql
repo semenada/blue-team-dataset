@@ -1,0 +1,5 @@
+CloudAppEvents
+| where ActionType in ("FileDownloaded", "FileSyncDownloadedFull", "FileAccessed")
+| summarize Files = dcount(ObjectName), Bytes = sum(toint(RawDataSize)) by AccountId, IPAddress, bin(Timestamp, 1h)
+| where Files > 500 or Bytes > 1000000000
+| order by Files desc

@@ -1,0 +1,7 @@
+index=web sourcetype=access_combined
+| eval raw_uri=urldecode(uri_query)
+| eval sqli=if(match(raw_uri,"(?i)(union(\s|/\*.*?\*/)+select|\bselect\b.*\bfrom\b|sleep\(|benchmark\(|pg_sleep\(|information_schema|xp_cmdshell|load_file\()"),1,0)
+| where sqli=1
+| stats count as hits, dc(uri_path) as paths, values(uri_path) as sample by src_ip
+| where hits >= 3
+| sort - hits

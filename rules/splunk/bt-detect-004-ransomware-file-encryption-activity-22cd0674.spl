@@ -1,0 +1,5 @@
+index=windows (sourcetype=WinEventLog:Security EventCode=4688) OR (sourcetype=WinEventLog:Sysmon EventCode=1)
+| eval cl=lower(CommandLine)
+| where match(cl,"vssadmin\s+delete\s+shadows|wmic\s+shadowcopy\s+delete|wbadmin\s+delete\s+(catalog|systemstatebackup)|bcdedit\s+/set.*(recoveryenabled|bootstatuspolicy)|net\s+stop\s+(vss|wbengine)")
+| stats earliest(_time) as first_seen, values(CommandLine) as cmds by ComputerName, User
+| convert ctime(first_seen)

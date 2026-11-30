@@ -1,0 +1,6 @@
+index=waf sourcetype=waf:json
+| eval payload=coalesce(urldecode(request_uri), request_uri)
+| where match(payload,"(?i)(<script|<svg|onerror\s*=|onload\s*=|javascript:)")
+| stats count as attempts, dc(client_ip) as sources, values(rule_id) as rules by host, uri_path
+| where attempts > 5
+| sort - attempts

@@ -1,0 +1,5 @@
+index=windows sourcetype=WinEventLog:Security EventCode=4663 ObjectType=File
+| bin _time span=1m
+| stats dc(ObjectName) as files by _time, ComputerName, SubjectUserName
+| where files > 100
+| sort - files

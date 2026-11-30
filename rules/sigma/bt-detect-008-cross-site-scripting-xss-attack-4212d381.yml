@@ -1,0 +1,36 @@
+title: XSS Payload In Web Request
+id: 4d1c8a55-3e72-4b09-9f6a-1c8e5b2d7f33
+status: experimental
+description: Request parameters or body contain HTML/JavaScript injection primitives. Correlate with reflected content or CSP reports before escalating.
+references:
+  - https://owasp.org/www-community/attacks/xss/
+author: blue-team
+date: 2026/11/30
+logsource:
+  category: webserver
+detection:
+  selection_tags:
+    cs-uri-query|contains:
+      - '<script'
+      - '%3Cscript'
+      - '<img'
+      - '<svg'
+  selection_handlers:
+    cs-uri-query|contains:
+      - 'onerror='
+      - 'onload='
+      - 'onmouseover='
+      - 'javascript:'
+  filter_benign:
+    cs-uri-query|contains:
+      - 'application/json'
+      - 'text/html;'
+  condition: (selection_tags or selection_handlers) and not filter_benign
+falsepositives:
+  - Rich-text editors and CMS previews that legitimately submit HTML
+  - API clients posting HTML fragments
+  - Authorised web scanners
+level: medium
+tags:
+  - attack.initial_access
+  - attack.t1190

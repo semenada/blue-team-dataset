@@ -1,0 +1,9 @@
+index=windows sourcetype=WinEventLog:Security EventCode=4625
+| eval user=lower(TargetUserName), src=coalesce(SrcIp, IpAddress, SourceNetworkAddress)
+| bin _time span=1h
+| stats dc(user) as users_failed, count as attempts by _time, src
+| where users_failed >= 10
+| join type=left src
+    [ search index=windows sourcetype=WinEventLog:Security EventCode=4624 LogonType IN (3,10)
+      | eval src=coalesce(SrcIp, IpAddress, SourceNetworkAddress) | stats count as successes by src ]
+| where successes > 0

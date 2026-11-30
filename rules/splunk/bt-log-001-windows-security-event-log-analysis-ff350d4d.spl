@@ -1,0 +1,1 @@
+index=windows EventCode=4625 | stats count by IpAddress, TargetUserName | where count > 10 | sort -count

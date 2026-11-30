@@ -1,0 +1,41 @@
+title: Service Installed With Suspicious Image Path
+id: 2c8e7d36-9b14-4a5f-8e02-5d1b3f7c9a88
+status: test
+description: New service or service reconfiguration pointing outside System32, into a user-writable directory, or using an unquoted path with spaces.
+references:
+  - https://attack.mitre.org/techniques/T1574/009/
+author: blue-team
+date: 2026/11/30
+logsource:
+  product: windows
+  service: system
+detection:
+  selection_install:
+    EventID:
+      - 7045
+      - 4697
+  selection_reconfig:
+    EventID: 7040
+  selection_path:
+    ImagePath|contains:
+      - '\Users\'
+      - '\ProgramData\'
+      - '\Temp\'
+      - '\AppData\'
+      - '\Public\'
+  selection_unquoted:
+    ImagePath|re: '^[A-Za-z]:\\[^"]*\s[^"]*\.exe'
+  filter_signed_installers:
+    ServiceName|startswith:
+      - 'Microsoft'
+      - 'Windows'
+  condition: (selection_install or selection_reconfig) and (selection_path or selection_unquoted) and not filter_signed_installers
+falsepositives:
+  - Third-party software installers that place services in ProgramData
+  - Agent-based tools installed by management suites
+level: high
+tags:
+  - attack.privilege_escalation
+  - attack.persistence
+  - attack.t1574.009
+  - attack.t1543.003

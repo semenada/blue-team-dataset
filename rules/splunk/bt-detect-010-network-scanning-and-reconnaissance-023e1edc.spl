@@ -1,0 +1,1 @@
+index=network action=blocked | stats dc(dest_port) as ports_scanned by src_ip | where ports_scanned > 50

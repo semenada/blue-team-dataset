@@ -1,0 +1,31 @@
+title: Audit Log Cleared Or Event Logging Stopped
+id: 5b2f8e07-9a41-4c36-b7d5-1e8c3a6f2b05
+status: stable
+description: Security/System log cleared, event log service stopped, or audit policy changed outside a maintenance window.
+references:
+  - https://attack.mitre.org/techniques/T1070/001/
+author: blue-team
+date: 2026/11/30
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_cleared:
+    EventID:
+      - 1102
+      - 104
+  selection_stopped:
+    EventID: 1100
+  selection_policy:
+    EventID: 4719
+  filter_maintenance:
+    SubjectUserName|endswith: '$'
+  condition: (selection_cleared or selection_stopped or selection_policy) and not filter_maintenance
+falsepositives:
+  - Administrators clearing logs under a documented procedure
+  - Log-rotation or SIEM agent scripts that restart the event log service
+level: critical
+tags:
+  - attack.defense_evasion
+  - attack.t1685.005
+  - attack.t1685

@@ -1,0 +1,1 @@
+alert dns any any -> any any (msg:"Long base32/base64-like DNS query label"; dns.query; pcre:"/^[A-Za-z0-9+\/=]{52,}\./"; classtype:trojan-activity; sid:1000003; rev:2;)

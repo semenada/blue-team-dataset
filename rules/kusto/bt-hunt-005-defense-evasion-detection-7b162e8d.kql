@@ -1,0 +1,5 @@
+union
+  (SecurityEvent | where EventID in (1102, 4719) | extend Source="Security"),
+  (Event | where EventID in (104, 1100) | extend Source="System")
+| project TimeGenerated, Computer, EventID, Source, SubjectUserName, Activity
+| order by TimeGenerated desc

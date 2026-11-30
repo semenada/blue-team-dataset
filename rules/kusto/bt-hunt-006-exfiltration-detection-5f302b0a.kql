@@ -1,0 +1,4 @@
+NetworkCommunicationEvents
+| summarize TotalBytes = sum(BytesSent) by RemoteIp, RemotePort
+| where TotalBytes > 100000000
+| sort by TotalBytes desc

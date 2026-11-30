@@ -1,0 +1,6 @@
+DeviceProcessEvents
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine has_any ("-enc", "-encodedcommand", "executionpolicy bypass", "downloadstring", "invoke-expression", " -w hidden")
+| extend Decoded = iff(ProcessCommandLine has "-enc", base64_decode_tostring(extract(@"-e(?:nc(?:odedcommand)?)?\s+([A-Za-z0-9+/=]+)", 1, ProcessCommandLine)), "")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, ProcessCommandLine, Decoded
+| order by Timestamp desc

@@ -1,0 +1,47 @@
+title: PowerShell With Obfuscation Or Download Primitive
+id: 1a7c3e58-4d92-4b06-a83f-5c2e9d1b7f01
+status: stable
+description: Script block contains encoding, execution-policy bypass or a download cradle.
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+author: blue-team
+date: 2026/11/30
+logsource:
+  product: windows
+  service: powershell
+  definition: 'Requires Script Block Logging (EventID 4104)'
+detection:
+  selection_encoded:
+    EventID: 4104
+    ScriptBlockText|contains:
+      - '-EncodedCommand'
+      - ' -enc '
+      - 'FromBase64String'
+  selection_cradle:
+    EventID: 4104
+    ScriptBlockText|contains:
+      - 'DownloadString'
+      - 'DownloadData'
+      - 'Invoke-WebRequest'
+      - 'Net.WebClient'
+      - 'Invoke-Expression'
+  selection_bypass:
+    EventID: 4104
+    ScriptBlockText|contains:
+      - 'ExecutionPolicy Bypass'
+      - ' -ep bypass'
+      - ' -w hidden'
+      - ' -nop '
+  filter_admin_tools:
+    ScriptBlockText|contains:
+      - 'Microsoft.PowerShell'
+      - 'Import-Module ActiveDirectory'
+  condition: (selection_encoded and selection_bypass) or selection_cradle
+falsepositives:
+  - Software deployment and configuration-management scripts
+  - Monitoring agents that download updates over HTTP
+level: high
+tags:
+  - attack.execution
+  - attack.defense_evasion
+  - attack.t1059.001

@@ -1,0 +1,3 @@
+DeviceProcessEvents
+| where FileName == "SolarWinds.Orion.Core.BusinessLayer.dll"
+| project Timestamp, DeviceName, FileName

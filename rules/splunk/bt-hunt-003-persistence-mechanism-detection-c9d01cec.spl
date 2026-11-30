@@ -1,0 +1,1 @@
+index=windows (EventCode=7045 OR EventCode=4698 OR EventID=13) | stats count by ComputerName, TaskName, ServiceName

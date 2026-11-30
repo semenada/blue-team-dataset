@@ -1,0 +1,5 @@
+EmailEvents
+| where Subject has_any ("invoice", "password", "voicemail", "payroll", "DocuSign")
+| summarize Recipients = dcount(RecipientEmailAddress), Delivered = countif(DeliveryAction == "Delivered") by SenderFromAddress, Subject, bin(Timestamp, 1h)
+| where Recipients >= 20 and Delivered > 0
+| order by Recipients desc

@@ -1,0 +1,25 @@
+title: IIS Worker Process Spawning Shell
+id: 3e7a1c62-5b40-4f19-8d27-6a9c2e4b1f08
+status: stable
+description: w3wp.exe created cmd.exe or powershell.exe - webshell or Exchange exploitation follow-on.
+references:
+  - https://attack.mitre.org/techniques/T1505/003/
+author: blue-team
+date: 2026/11/30
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\w3wp.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\cscript.exe'
+  condition: selection
+falsepositives:
+  - Legacy ASP applications that shell out
+level: critical
+tags:
+  - attack.persistence
+  - attack.t1505.003

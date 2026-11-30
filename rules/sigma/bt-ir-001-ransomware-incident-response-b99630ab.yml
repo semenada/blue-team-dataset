@@ -1,0 +1,27 @@
+title: Recovery Inhibition Via Shadow Copy Deletion
+id: 4a1e7c20-8d35-4b61-9f02-6c7d3a5e1b31
+status: stable
+description: Shadow copies, backup catalog or recovery environment disabled - the standard ransomware precursor.
+references:
+  - https://attack.mitre.org/techniques/T1490/
+author: blue-team
+date: 2026/11/30
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+      - 'vssadmin delete shadows'
+      - 'wmic shadowcopy delete'
+      - 'wbadmin delete catalog'
+      - 'bcdedit /set {default} recoveryenabled no'
+      - 'net stop vss'
+  condition: selection
+falsepositives:
+  - Backup and storage-management software
+  - Server decommissioning scripts
+level: critical
+tags:
+  - attack.impact
+  - attack.t1490

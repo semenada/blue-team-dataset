@@ -1,0 +1,5 @@
+index=zeek sourcetype=bro_conn
+| bin _time span=10m
+| stats dc(id.resp_p) as ports, dc(id.resp_h) as hosts, count as attempts by _time, id.orig_h
+| where ports >= 50 AND hosts >= 5
+| sort - ports

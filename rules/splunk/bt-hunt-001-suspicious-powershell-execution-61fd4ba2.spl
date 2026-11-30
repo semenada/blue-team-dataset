@@ -1,0 +1,1 @@
+index=windows EventCode=4104 (ScriptBlockText=*-enc* OR ScriptBlockText=*bypass* OR ScriptBlockText=*downloadstring* OR ScriptBlockText=*invoke-expression* OR ScriptBlockText=*IEX*) | stats count by ComputerName, ScriptBlockText, UserName

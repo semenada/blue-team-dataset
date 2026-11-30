@@ -1,0 +1,25 @@
+title: Network Logon From A Workstation To Multiple Servers
+id: 9c4b7a12-6e35-4f80-b2d9-3a7e1c5f0d02
+status: experimental
+description: A network logon from an interactive logon type. The lateral-movement shape (one account, several destinations) is computed by the SIEM query over this selection.
+references:
+  - https://attack.mitre.org/techniques/T1021/002/
+author: blue-team
+date: 2026/11/30
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+    LogonType: 3
+  filter_machine:
+    TargetUserName|endswith: '$'
+  condition: selection and not filter_machine
+falsepositives:
+  - Backup, monitoring and vulnerability-scanning service accounts
+  - Jump hosts and administration servers used to manage many systems
+level: medium
+tags:
+  - attack.lateral_movement
+  - attack.t1021.002

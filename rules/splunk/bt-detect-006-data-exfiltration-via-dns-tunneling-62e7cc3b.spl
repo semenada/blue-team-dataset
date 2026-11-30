@@ -1,0 +1,8 @@
+index=dns sourcetype=stream:dns
+| eval labels=split(query,"."), base=mvjoin(mvindex(labels, 1, mvcount(labels)-1), ".")
+| eval qlen=len(query), sub=mvindex(labels,0)
+| where qlen >= 52
+| bin _time span=10m
+| stats count as queries, dc(sub) as unique_subdomains, avg(qlen) as avg_len by _time, src_ip, base
+| where unique_subdomains >= 50 AND avg_len >= 52
+| sort - unique_subdomains

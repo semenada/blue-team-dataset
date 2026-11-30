@@ -1,0 +1,37 @@
+title: Remote Service Creation Consistent With PsExec
+id: 8f0a6c1d-2e63-4c1a-9b0e-3f5d7c9a2b44
+status: test
+description: A service binary was created outside System32 with a name/path typical of remote execution tooling.
+references:
+  - https://attack.mitre.org/techniques/T1569/002/
+author: blue-team
+date: 2026/11/30
+logsource:
+  product: windows
+  service: system
+detection:
+  selection_event:
+    EventID: 7045
+  selection_name:
+    ServiceName|contains:
+      - 'PSEXESVC'
+      - 'PAEXESVC'
+      - 'PSEXEC'
+  selection_path:
+    ImagePath|contains:
+      - '\PSEXESVC'
+      - '\Windows\Temp\'
+      - '\Users\Public\'
+      - '\ProgramData\'
+  filter_system32:
+    ImagePath|startswith: 'C:\Windows\System32\'
+  condition: selection_event and (selection_name or selection_path) and not filter_system32
+falsepositives:
+  - Legitimate PsExec/PaExec use by administrators or software deployment
+  - Backup and patch agents that install a temporary service from a staging directory
+level: high
+tags:
+  - attack.lateral_movement
+  - attack.execution
+  - attack.t1021.002
+  - attack.t1569.002

@@ -1,0 +1,1 @@
+index=windows (EventCode=4719 OR EventCode=4739) | table _time, ComputerName, SubjectUserName

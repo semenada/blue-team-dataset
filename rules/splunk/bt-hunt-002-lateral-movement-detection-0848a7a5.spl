@@ -1,0 +1,1 @@
+index=windows EventCode=4624 LogonType=3 | stats count by TargetUserName, IpAddress, ComputerName | where count > 10

@@ -1,0 +1,1 @@
+index=web (uri=*;* OR uri=*|* OR uri=*`* OR uri=*whoami*) | stats count by src_ip, uri

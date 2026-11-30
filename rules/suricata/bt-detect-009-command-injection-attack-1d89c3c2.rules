@@ -1,0 +1,1 @@
+alert http any any -> $HOME_NET any (msg:"OS command injection primitives in URI"; flow:established,to_server; http.uri; pcre:"/(;|\|\||`|\$\()\s*(whoami|id|uname|cat\s+\/etc\/passwd|curl|wget|nc|bash)/i"; classtype:web-application-attack; sid:1000005; rev:2;)

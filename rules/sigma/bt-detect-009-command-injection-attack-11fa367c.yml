@@ -1,0 +1,35 @@
+title: Web Server Process Spawning A Shell
+id: 7b3f9e21-0c58-4a7d-b6e4-9d0a1c5f8e44
+status: stable
+description: The web server or application server process created a command interpreter, which legitimate request handling almost never does.
+references:
+  - https://attack.mitre.org/techniques/T1059/004/
+author: blue-team
+date: 2026/11/30
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\w3wp.exe'
+      - '\httpd.exe'
+      - '\nginx.exe'
+      - '\tomcat7.exe'
+      - '\java.exe'
+  selection_child:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\certutil.exe'
+      - '\curl.exe'
+  condition: selection_parent and selection_child
+falsepositives:
+  - Legacy CGI applications
+  - Administrative plugins that shell out (some backup and reporting modules)
+level: critical
+tags:
+  - attack.execution
+  - attack.t1059.003
+  - attack.t1190

@@ -1,0 +1,40 @@
+title: Recovery Inhibition Commands
+id: 3b7d5e91-6c24-4f8a-a1d2-9e0c4b8f7a66
+status: stable
+description: Shadow copies, backup catalog or boot configuration modified or deleted - a near-universal ransomware precursor.
+references:
+  - https://attack.mitre.org/techniques/T1490/
+author: blue-team
+date: 2026/11/30
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_vss:
+    CommandLine|contains:
+      - 'vssadmin delete shadows'
+      - 'vssadmin resize shadowstorage'
+      - 'wmic shadowcopy delete'
+      - 'Get-WmiObject Win32_ShadowCopy'
+  selection_backup:
+    CommandLine|contains:
+      - 'wbadmin delete catalog'
+      - 'wbadmin delete systemstatebackup'
+      - 'bcdedit /set {default} recoveryenabled no'
+      - 'bcdedit /set {default} bootstatuspolicy ignoreallfailures'
+  selection_service:
+    CommandLine|contains:
+      - 'net stop vss'
+      - 'net stop wbengine'
+      - 'net stop "SQLSERVERAGENT"'
+      - 'sc config vss start= disabled'
+  condition: selection_vss or selection_backup or selection_service
+falsepositives:
+  - Backup software maintenance windows
+  - Storage migrations that legitimately resize shadow storage
+  - Server decommissioning scripts
+level: critical
+tags:
+  - attack.impact
+  - attack.t1490
+  - attack.t1489

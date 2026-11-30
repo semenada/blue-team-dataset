@@ -1,0 +1,5 @@
+index=linux sourcetype=linux:audit OR sourcetype=syslog
+| eval cmd=coalesce(EXECVE, _raw)
+| where match(cmd,"(?i)(;|\|\||`|\$\(|%3B|%7C).*(whoami|id|uname|cat\s+/etc/passwd|curl|wget|nc\s|bash\s+-i|/dev/tcp)")
+| stats count min(_time) as first_seen values(cmd) as commands by host, user
+| convert ctime(first_seen)

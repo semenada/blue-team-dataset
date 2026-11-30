@@ -1,0 +1,29 @@
+title: Suspicious Long Or Encoded DNS Query
+id: 9a4f2b18-5d67-4e93-b0c1-7f2e8a6d3c22
+status: experimental
+description: DNS query name is unusually long or dominated by base32/base64 characters, consistent with tunnelling.
+references:
+  - https://attack.mitre.org/techniques/T1071/004/
+author: blue-team
+date: 2026/11/30
+logsource:
+  category: dns_query
+  product: windows
+detection:
+  selection:
+    QueryName|re: '^[A-Za-z0-9+/=_-]{52,}\.'
+  filter_local:
+    QueryName|endswith:
+      - '.local'
+      - '.internal'
+      - '.in-addr.arpa'
+  condition: selection and not filter_local
+falsepositives:
+  - CDN and anti-virus reputation lookups with long hashed labels
+  - Telemetry endpoints that embed device IDs in the hostname
+  - Kubernetes/cloud-generated hostnames
+level: medium
+tags:
+  - attack.command_and_control
+  - attack.exfiltration
+  - attack.t1071.004

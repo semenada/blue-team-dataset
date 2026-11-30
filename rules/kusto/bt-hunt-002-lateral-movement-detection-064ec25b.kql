@@ -1,0 +1,4 @@
+SecurityEvent
+| where EventID == 4624 and LogonType == 3
+| summarize count() by TargetUserName, IpAddress, Computer
+| where count_ > 10

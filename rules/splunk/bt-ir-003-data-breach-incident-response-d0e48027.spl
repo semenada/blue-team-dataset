@@ -1,0 +1,7 @@
+index=windows sourcetype=WinEventLog:Security EventCode=4663 ObjectType=File
+| eval sensitive=if(match(ObjectName,"(?i)(customer|payroll|hr|finance|legal|secret|pii|ssn)"),1,0)
+| where sensitive=1
+| bin _time span=1h
+| stats dc(ObjectName) as files, sum(if(AccessMask=="0x1",1,0)) as reads by _time, ComputerName, SubjectUserName
+| where files > 50
+| sort - files

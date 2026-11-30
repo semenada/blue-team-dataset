@@ -1,0 +1,1 @@
+alert tcp any any -> $HOME_NET any (msg:"Horizontal port scan (20 SYNs/10s from one source)"; flags:S; detection_filter: track by_src, count 20, seconds 10; metadata:attack_target Network; classtype:attempted-recon; sid:1000006; rev:2;)

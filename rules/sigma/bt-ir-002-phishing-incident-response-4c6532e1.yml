@@ -1,0 +1,31 @@
+title: Suspicious Mailbox Rule Created
+id: 6c9a2f14-7e03-4b82-8d51-3a6f1c9e2d07
+status: stable
+description: An inbox rule was created that forwards or deletes messages - the standard BEC persistence mechanism.
+references:
+  - https://attack.mitre.org/techniques/T1114/003/
+author: blue-team
+date: 2026/11/30
+logsource:
+  product: m365
+  service: audit
+detection:
+  selection:
+    Operation:
+      - 'New-InboxRule'
+      - 'Set-InboxRule'
+  selection_actions:
+    Parameters|contains:
+      - 'ForwardTo'
+      - 'RedirectTo'
+      - 'DeleteMessage'
+      - 'MarkAsRead'
+  condition: selection and selection_actions
+falsepositives:
+  - Users creating legitimate auto-forwarding rules
+  - Retention or archiving rules deployed by administrators
+level: high
+tags:
+  - attack.collection
+  - attack.defense_evasion
+  - attack.t1114.003

@@ -1,0 +1,5 @@
+index=windows (sourcetype=WinEventLog:System EventCode=7045) OR (sourcetype=WinEventLog:Security EventCode=4697)
+| eval p=lower(ImagePath)
+| where match(p,"\\users\\|\\programdata\\|\\temp\\|\\appdata\\|\\public\\") OR match(ImagePath,"^[A-Za-z]:\\\\[^\"]*\\s[^\"]*\\.exe")
+| stats values(ImagePath) as paths, values(ServiceName) as services, earliest(_time) as first_seen by ComputerName
+| convert ctime(first_seen)

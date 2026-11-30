@@ -1,0 +1,1 @@
+alert tcp any any -> $HOME_NET 22 (msg:"SSH authentication brute force (10 failures/60s)"; flow:to_server,established; detection_filter: track by_src, count 10, seconds 60; metadata:attack_target Server, created_until 2026_11_30; classtype:attempted-admin; sid:1000001; rev:2;)

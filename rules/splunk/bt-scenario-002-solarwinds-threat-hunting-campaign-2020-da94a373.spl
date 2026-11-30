@@ -1,0 +1,3 @@
+index=dns query="*avsvmcloud.com"
+| stats count by src_ip, query
+| where count > 10

@@ -1,0 +1,33 @@
+title: Scheduled Task Created With Suspicious Action
+id: 2f8d1c64-0b47-4e29-9a13-6d5c8e2b4a03
+status: test
+description: A scheduled task was registered whose action points to a user-writable path or runs an interpreter.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+author: blue-team
+date: 2026/11/30
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4698
+  selection_action:
+    TaskContent|contains:
+      - '\Users\'
+      - '\ProgramData\'
+      - '\AppData\'
+      - 'powershell'
+      - 'cmd.exe /c'
+      - 'wscript'
+      - 'mshta'
+  filter_microsoft:
+    TaskContent|contains: '\Microsoft\'
+  condition: selection and selection_action and not filter_microsoft
+falsepositives:
+  - Software updaters that register per-user tasks (Chrome, Edge, Adobe, Teams)
+  - Management agents deploying maintenance jobs
+level: high
+tags:
+  - attack.persistence
+  - attack.t1053.005

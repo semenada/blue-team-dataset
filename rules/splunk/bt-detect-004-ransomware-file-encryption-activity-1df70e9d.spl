@@ -1,0 +1,1 @@
+index=windows (EventCode=4663 AND ObjectName=*.* AND AccessMask=0x2) | bucket _time span=1m | stats count by ComputerName | where count > 100

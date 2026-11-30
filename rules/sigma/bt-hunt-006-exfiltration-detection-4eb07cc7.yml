@@ -1,0 +1,37 @@
+title: Exfiltration Tooling Executed
+id: 8e6d3f24-7c19-4b58-a0d2-4f3b9e1c6d06
+status: test
+description: Command lines typical of rclone, MEGAsync, WinSCP scripting or cloud CLI bulk uploads.
+references:
+  - https://attack.mitre.org/techniques/T1567/002/
+author: blue-team
+date: 2026/11/30
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_rclone:
+    Image|endswith: '\rclone.exe'
+  selection_args:
+    CommandLine|contains:
+      - 'copy '
+      - 'sync '
+      - '--transfers'
+      - 'megacmd'
+      - 'megasync'
+      - 'aws s3 cp'
+      - 'aws s3 sync'
+      - 'gsutil cp'
+      - 'azcopy copy'
+  selection_archive:
+    CommandLine|contains|all:
+      - 'Compress-Archive'
+      - '-Path'
+  condition: selection_rclone or (selection_args and not selection_archive)
+falsepositives:
+  - Legitimate backup and sync jobs using rclone or cloud CLIs
+  - Developer workflows uploading build artifacts
+level: high
+tags:
+  - attack.exfiltration
+  - attack.t1567.002

@@ -1,0 +1,1 @@
+index=windows EventCode=4672 | stats count by SubjectUserName, ComputerName | sort -count

@@ -1,0 +1,1 @@
+index=network bytes_out > 10000000 | stats sum(bytes_out) as total_out by dest_ip, dest_port | where total_out > 100000000 | sort -total_out

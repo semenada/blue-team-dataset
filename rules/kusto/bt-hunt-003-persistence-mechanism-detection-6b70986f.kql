@@ -1,0 +1,5 @@
+DeviceEvents
+| where ActionType == "ScheduledTaskCreated"
+| extend Task = tostring(parse_json(AdditionalFields).TaskContent)
+| where Task has_any ("\\Users\\", "\\ProgramData\\", "powershell", "cmd.exe /c", "mshta", "wscript")
+| project Timestamp, DeviceName, AccountName, Task, InitiatingProcessFileName

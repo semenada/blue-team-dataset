@@ -1,0 +1,1 @@
+index=windows (EventCode=7045 ServiceName=*PSEX*) OR (EventCode=4624 LogonType=3) | stats count by ComputerName, SubjectUserName

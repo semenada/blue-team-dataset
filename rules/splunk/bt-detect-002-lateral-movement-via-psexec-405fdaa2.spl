@@ -1,0 +1,5 @@
+index=windows sourcetype=WinEventLog:System EventCode=7045
+| eval svc=lower(ServiceName), path=lower(ImagePath)
+| where (like(svc,"%psexesvc%") OR like(svc,"%paexesvc%") OR like(path,"%\temp\%") OR like(path,"%\programdata\%") OR like(path,"%\users\public\%"))
+| stats earliest(_time) as first_seen, latest(_time) as last_seen, values(ImagePath) as paths by ComputerName, ServiceName
+| convert ctime(first_seen) ctime(last_seen)

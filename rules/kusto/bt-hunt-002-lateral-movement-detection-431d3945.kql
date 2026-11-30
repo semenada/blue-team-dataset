@@ -1,0 +1,6 @@
+SecurityEvent
+| where EventID == 4624 and LogonType == 3
+| where TargetUserName !endswith "$"
+| summarize Servers = dcount(Computer), Targets = make_set(Computer, 10) by TargetUserName, IpAddress, bin(TimeGenerated, 10m)
+| where Servers >= 3
+| order by Servers desc

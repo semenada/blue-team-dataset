@@ -1,0 +1,1 @@
+index=web (uri=*<script>* OR uri=*onerror=* OR uri=*javascript:*) | stats count by src_ip, uri
